@@ -1,0 +1,14 @@
+torch
+torchvision
+openai-whisper
+opencv-python
+moviepy
+numpy
+pandas
+scikit-learn
+sentence-transformers
+ultralytics
+scenedetect
+faiss-cpu
+tqdm
+flask

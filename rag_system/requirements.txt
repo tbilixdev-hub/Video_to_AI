@@ -1,0 +1,11 @@
+# RAG System Requirements
+# Install with: pip install -r requirements.txt
+
+# Core dependencies (Flask + NLP)
+Flask==2.3.3
+sentence-transformers==2.2.2
+faiss-cpu==1.7.4
+numpy==1.24.3
+
+# Supporting libraries
+requests==2.31.0

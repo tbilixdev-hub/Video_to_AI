@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video AI Dataset Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1.05em;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group button {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-browse {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-browse:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary {
+            background: #48bb78;
+            color: white;
+            grid-column: 1 / -1;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .selected-item {
+            background: #f7fafc;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            margin-top: 10px;
+            word-break: break-all;
+        }
+        
+        .selected-item strong {
+            color: #667eea;
+        }
+        
+        .progress-section {
+            display: none;
+        }
+        
+        .progress-section.active {
+            display: block;
+        }
+        
+        .progress-bar-container {
+            background: #e2e8f0;
+            height: 30px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .step-info {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+        
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .step-message {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .step-message strong {
+            color: #667eea;
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .results-section.active {
+            display: block;
+        }
+        
+        .success-message {
+            background: #c6f6d5;
+            border-left: 4px solid #48bb78;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #22543d;
+        }
+        
+        .error-message {
+            background: #fed7d7;
+            border-left: 4px solid #f56565;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #742a2a;
+        }
+        
+        .output-files {
+            list-style: none;
+        }
+        
+        .output-files li {
+            padding: 12px;
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .output-files li strong {
+            color: #667eea;
+        }
+        
+        .download-btn {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        
+        .download-btn:hover {
+            background: #5568d3;
+        }
+        
+        .file-list-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .file-browser-item {
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .file-browser-item:hover {
+            background: #e2e8f0;
+            transform: translateX(5px);
+        }
+        
+        .file-browser-item.selected {
+            background: #bee3f8;
+            border-left: 4px solid #667eea;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        /* Method selection boxes */
+        .method-option {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        
+        .method-option:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+        }
+        
+        .method-option.selected {
+            border-color: #667eea;
+            background: #f7fafc;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Video AI Dataset Generator</h1>
+            <p>Convert any video into AI-ready training datasets</p>
+        </div>
+        
+        <!-- Form Card -->
+        <div class="card" id="formCard">
+            <form id="pipelineForm">
+                <!-- Video Selection -->
+                <div class="form-group">
+                    <label for="videoInput">📹 Select Video File</label>
+                    <input type="file" id="videoInput" accept="video/*" style="display:none;">
+                    <button type="button" class="btn btn-browse" id="browseVideoBtn">
+                        📂 Choose Video File
+                    </button>
+                    <div id="selectedVideo" class="selected-item" style="display:none; margin-top: 10px;">
+                        <strong>✓ Selected:</strong> <span id="videoName"></span>
+                    </div>
+                </div>
+                
+                <!-- Output Folder Selection -->
+                <div class="form-group">
+                    <label for="outputDir">📂 Output Folder</label>
+                    <input type="text" id="outputDir" placeholder="e.g., D:\MyFolder or /home/user/outputs" value="D:\projects\video-ai-dataset\output">
+                    <small style="display:block; margin-top: 8px; color: #666;">
+                        Enter the full path where to save output files (must exist)
+                    </small>
+                    <div id="selectedFolder" class="selected-item" style="display:none; margin-top: 10px;">
+                        <strong>✓ Folder exists</strong>
+                    </div>
+                </div>
+                
+                <!-- Extraction Method Selection -->
+                <div class="form-group">
+                    <label>🎬 Frame Extraction Method</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                        <div class="method-option selected" id="methodFixed" onclick="selectMethod('fixed')">
+                            <input type="radio" name="extraction_method" value="fixed" checked style="margin-right: 8px;">
+                            <strong>Fixed Rate</strong>
+                            <small style="display: block; color: #666; margin-top: 5px;">Every Nth frame<br/>(default: every 2nd)</small>
+                        </div>
+                        <div class="method-option" id="methodSmart" onclick="selectMethod('smart')">
+                            <input type="radio" name="extraction_method" value="smart" style="margin-right: 8px;">
+                            <strong>Smart Detection</strong>
+                            <small style="display: block; color: #666; margin-top: 5px;">Only when content changes<br/>(50-150 frames typical)</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Extraction Parameters -->
+                <div class="form-group">
+                    <label for="extractionParam" id="paramLabel">📊 Frame Rate</label>
+                    <div id="paramDescription" style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                        Extract every Nth frame (higher = fewer frames)
+                    </div>
+                    <input type="range" id="extractionParam" min="1" max="5" value="2" style="width: 100%; cursor: pointer;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85em; color: #999; margin-top: 5px;">
+                        <span>Every frame</span>
+                        <span id="paramValue">2</span>
+                        <span>Every 5th frame</span>
+                    </div>
+                </div>
+                
+                <!-- Output Name -->
+                <div class="form-group">
+                    <label for="outputName">📝 Dataset Name</label>
+                    <input type="text" id="outputName" placeholder="e.g., trading_strategies_dataset" 
+                           value="video_dataset">
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" class="btn btn-primary" id="startBtn" disabled>
+                        ▶️ Start Processing
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Progress Card -->
+        <div class="card progress-section" id="progressCard">
+            <h2>⏳ Processing...</h2>
+            <div style="margin-top: 20px;">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar" style="width: 0%;">
+                        <span id="progressText">0%</span>
+                    </div>
+                </div>
+                
+                <div class="step-info">
+                    <div class="step-number"><span class="spinner"></span></div>
+                    <div class="step-message">
+                        <strong id="stepTitle">Initializing...</strong>
+                        <small id="stepMessage"></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results Card -->
+        <div class="card results-section" id="resultsCard">
+            <h2>✅ Processing Complete!</h2>
+            <div id="successMessage" class="success-message" style="display:none; margin-top: 15px;">
+                <strong>Success!</strong> Your datasets have been generated successfully.
+            </div>
+            <div id="errorMessage" class="error-message" style="display:none; margin-top: 15px;">
+                <strong>Error:</strong> <span id="errorText"></span>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <h3 style="margin-bottom: 15px;">📊 Generated Files:</h3>
+                <ul class="output-files" id="outputFilesList">
+                </ul>
+            </div>
+            
+            <button type="button" class="btn btn-primary" onclick="location.reload()" style="margin-top: 20px;">
+                🔄 Process Another Video
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        let videoFile = null;
+        let outputDir = '';
+        let extractionMethod = 'fixed';
+        let extractionParam = 2;
+        let statusInterval = null;
+        
+        // Browse button
+        document.getElementById('browseVideoBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('videoInput').click();
+        });
+        
+        // File picker
+        document.getElementById('videoInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                videoFile = file;
+                document.getElementById('videoName').textContent = file.name + ` (${(file.size / (1024*1024)).toFixed(1)} MB)`;
+                document.getElementById('selectedVideo').style.display = 'block';
+                enableStartBtn();
+            }
+        });
+        
+        // Output folder path input
+        document.getElementById('outputDir').addEventListener('change', (e) => {
+            checkAndSetFolder(e.target.value);
+        });
+        
+        document.getElementById('outputDir').addEventListener('blur', (e) => {
+            checkAndSetFolder(e.target.value);
+        });
+        
+        function checkAndSetFolder(folderPath) {
+            if (folderPath) {
+                outputDir = folderPath;
+                document.getElementById('selectedFolder').style.display = 'block';
+                enableStartBtn();
+            }
+        }
+        
+        // Extraction method selection
+        function selectMethod(method) {
+            extractionMethod = method;
+            
+            // Update radio buttons
+            document.querySelectorAll('input[name="extraction_method"]').forEach(radio => {
+                radio.checked = radio.value === method;
+            });
+            
+            // Update UI styling with CSS classes
+            document.getElementById('methodFixed').classList.toggle('selected', method === 'fixed');
+            document.getElementById('methodSmart').classList.toggle('selected', method === 'smart');
+            
+            // Update parameter label and slider
+            const paramLabel = document.getElementById('paramLabel');
+            const paramDesc = document.getElementById('paramDescription');
+            const slider = document.getElementById('extractionParam');
+            
+            if (method === 'fixed') {
+                paramLabel.textContent = '📊 Frame Rate';
+                paramDesc.textContent = 'Extract every Nth frame (higher = fewer frames)';
+                slider.min = '1';
+                slider.max = '5';
+                slider.value = '2';
+                extractionParam = 2;
+                document.getElementById('paramValue').textContent = '2';
+            } else {
+                paramLabel.textContent = '🎯 Scene Detection Sensitivity';
+                paramDesc.textContent = 'Lower = more sensitive (more frames), Higher = less sensitive (fewer frames)';
+                slider.min = '10';
+                slider.max = '100';
+                slider.value = '30';
+                extractionParam = 30;
+                document.getElementById('paramValue').textContent = '30';
+            }
+            
+            enableStartBtn();
+        }
+        
+        // Extraction parameter slider
+        document.getElementById('extractionParam').addEventListener('input', (e) => {
+            extractionParam = parseInt(e.target.value);
+            document.getElementById('paramValue').textContent = extractionParam;
+        });
+        
+        function enableStartBtn() {
+            document.getElementById('startBtn').disabled = !(videoFile && outputDir);
+        }
+        
+        // Start pipeline
+        document.getElementById('startBtn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            
+            const outputName = document.getElementById('outputName').value || 'video_dataset';
+            
+            // Validate before submission
+            if (!videoFile) {
+                alert('❌ Please select a video file');
+                return;
+            }
+            if (!outputDir) {
+                alert('❌ Please enter an output folder path');
+                return;
+            }
+            
+            try {
+                // Read the live slider value at submit time to avoid stale globals
+                const currentParam = parseInt(document.getElementById('extractionParam').value, 10);
+
+                // Create form data for file upload
+                const formData = new FormData();
+                formData.append('video', videoFile);
+                formData.append('output_dir', outputDir);
+                formData.append('output_name', outputName);
+                formData.append('extraction_method', extractionMethod);
+                formData.append('extraction_param', currentParam);
+                
+                const response = await fetch('/api/submit-upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Hide form, show progress
+                    document.getElementById('formCard').style.display = 'none';
+                    document.getElementById('progressCard').classList.add('active');
+                    
+                    // Start polling for status
+                    statusInterval = setInterval(async () => {
+                        const statusResponse = await fetch('/api/status');
+                        const status = await statusResponse.json();
+                        
+                        updateProgress(status);
+                        
+                        if (status.status === 'completed' || status.status === 'error') {
+                            clearInterval(statusInterval);
+                            showResults(status);
+                        }
+                    }, 500);
+                } else {
+                    alert('❌ Error:\n\n' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('❌ Error submitting job:\n' + error);
+            }
+        });
+        
+        function updateProgress(status) {
+            const progress = status.progress;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = progress + '%';
+            document.getElementById('stepTitle').textContent = `Step ${status.current_step}/${status.total_steps}`;
+            document.getElementById('stepMessage').textContent = status.message;
+        }
+        
+        function showResults(status) {
+            document.getElementById('progressCard').classList.remove('active');
+            document.getElementById('resultsCard').classList.add('active');
+            
+            if (status.status === 'completed') {
+                document.getElementById('successMessage').style.display = 'block';
+                document.getElementById('errorMessage').style.display = 'none';
+                
+                const filesList = document.getElementById('outputFilesList');
+                filesList.innerHTML = '';
+                
+                status.output_files.forEach(file => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <strong>${file}</strong>
+                        <button class="download-btn" onclick="downloadFile('${file}')">
+                            ⬇️ Download
+                        </button>
+                    `;
+                    filesList.appendChild(li);
+                });
+            } else {
+                document.getElementById('successMessage').style.display = 'none';
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('errorText').textContent = status.error || 'Unknown error';
+            }
+        }
+        
+        function downloadFile(filename) {
+            window.location.href = `/api/download/${filename}`;
+        }
+    </script>
+</body>
+</html>
